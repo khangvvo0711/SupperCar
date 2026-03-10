@@ -1,11 +1,11 @@
 import React, { useState, useRef, useEffect } from 'react'
 import { useGSAP } from '@gsap/react'
 import gsap from 'gsap'
-import beforeBlack from '../../moduleCSS/before.module.css';
-import afterBlack from '../../moduleCSS/after.module.css'
-import video1 from '../../assets/video/Ferrari-0.mp4';
-import video2 from '../../assets/video/Ferrari-1.mp4';
-import video3 from '../../assets/video/Lambor-Countach LPI 800-4.mp4';
+import beforeBlack from '../../../moduleCSS/before.module.css';
+import afterBlack from '../../../moduleCSS/after.module.css'
+import video1 from '../../../assets/video/Ferrari-0.mp4';
+import video2 from '../../../assets/video/Ferrari-1.mp4';
+import video3 from '../../../assets/video/Lambor-Countach LPI 800-4.mp4';
 
 export default function BannerHome() {
 

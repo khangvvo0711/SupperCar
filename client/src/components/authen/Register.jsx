@@ -3,48 +3,100 @@ import logo from '../../assets/image/LogoSPCar.png';
 import video from '../../assets/video/VideoRegister.mp4';
 import beforeBlack from '../../moduleCSS/before.module.css';
 import afterBlack from '../../moduleCSS/after.module.css'
+import axios from 'axios';
+import { ToastContainer, toast } from 'react-toastify';
+import 'react-toastify/dist/ReactToastify.css';
+import { Link } from 'react-router-dom';
+
 
 export default function Register() {
-
-  const [email, setEmail] = useState("");
+const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
-  const [errorMessage, setErrorMessage] = useState(""); // Thêm state để lưu thông báo lỗi
-
+  const [errorMessage, setErrorMessage] = useState("");
+  const [successMessage, setSuccessMessage] = useState("");
   const collectData = async (e) => {
     e.preventDefault();
+    if (!email || !password) {
+      setErrorMessage("Please fill in all required fields");
+      handleError();
+      setTimeout(() => {        setErrorMessage("");
+      }, 2000);
+      return;
+    }
     try {
-      const response = await fetch('http://localhost:8080/supper-car-k/authen/register', {
-        method: 'POST',
-        body: JSON.stringify({ email, password }),
-        headers: {
-          'Content-Type': 'application/json'
+      const response = await axios.post(
+        "http://localhost:5001/super-car-k/authen/register",
+        {
+          email: email,
+          password: password
+        },
+        { headers: {
+            "Content-Type": "application/json"
+          }
         }
-      });
+      );
 
-      const result = await response.json();
-
-      if (response.status === 400) {
-        setErrorMessage(result.message); 
-      } else {
-        localStorage.setItem("users", JSON.stringify(result.user));
-        setErrorMessage("Success"); 
+      if (response.status === 200) {
+        setEmail("");
+        setPassword("");
+        setSuccessMessage(response.data.message);
+        handleSuccess();
+        setTimeout(() => {
+          setSuccessMessage("");
+        }, 2000);
       }
+
     } catch (error) {
-      setErrorMessage("Something went wrong. Please try again.");
+      setErrorMessage(
+        error.response?.data?.message || "Register failed"
+      );
+      handleError();
+      setTimeout(() => {
+        setErrorMessage("");
+      }, 2000);
     }
   };
 
+  const handleSuccess = () => {
+        toast.success("Register successful!", {
+            position: "top-right",
+            autoClose: 1500,
+            hideProgressBar: false,
+            closeOnClick: true,
+            pauseOnHover: true,
+            draggable: true,
+            progress: undefined,
+        });
+    };
+    const handleError = () => {
+        toast.error("Error registering account!", {
+            position: "top-right",
+            autoClose: 1500,
+            hideProgressBar: false,
+            closeOnClick: true,
+            pauseOnHover: true,
+            draggable: true,
+            progress: undefined,
+        });
+    };
+
   return (
+    <>
+    <ToastContainer />
     <div className={`relative flex items-center h-screen ${beforeBlack.beforeBlackOverlay} ${afterBlack.afterBlackOverlay}`}>
       {/* Left section: Form */}
-      <div className="w-full max-w-md mx-auto flex flex-col justify-center px-8 py-6 z-10 bg-opacity-50 shadow-lg rounded">
-        <div className="mb-6 flex items-center flex-col">
+      <div className="w-full max-w-md relative mx-auto flex flex-col justify-center px-8 py-6 z-10 bg-opacity-50 shadow-lg rounded">
+        <div className="mb-10 flex items-center flex-col">
           <img src={logo} alt="Logo" className="h-24" />
           <h2 className="text-3xl tracking-wider font-bold text-white uppercase">Register</h2>
+          <p className="mt-2 text-sm text-white">
+          Create a new account to connect with us.
+          </p>
         </div>
 
         {/* Hiển thị thông báo lỗi nếu có */}
-        {errorMessage && <p className="text-red-500 text-center">{errorMessage}</p>}
+        {errorMessage && <p className="text-red-500 text-center text-sm absolute top-48 left-1/2 transform -translate-x-1/2 w-full" >{errorMessage}</p>}
+        {successMessage && <p className="text-green-500 text-sm text-center absolute top-48 left-1/2 transform -translate-x-1/2 w-full" >{successMessage}</p>}
 
         <form className="space-y-6" onSubmit={collectData}>
           <div>
@@ -61,19 +113,20 @@ export default function Register() {
               value={password} onChange={(e) => setPassword(e.target.value)} />
           </div>
 
-          <div className="flex items-center justify-between">
-            <div className="flex items-center">
-              <input id="remember-me" name="remember-me" type="checkbox"
-                className="h-4 w-4 text-indigo-600 focus:ring-indigo-500 border-white rounded"
-              />
-              <label htmlFor="remember-me" className="ml-2 block text-sm text-white opacity-90">Remember me</label>
-            </div>
-          </div>
-
           <button type="submit" className="w-full flex justify-center py-2 px-4 border border-transparent rounded-md shadow-sm text-sm font-medium text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500">
             Submit
           </button>
         </form>
+         <div className="flex items-center w-full mt-2">
+            <div className="flex justify-end w-full">
+              <Link
+                to="/super-car-k/authen/login"
+                className="text-sm text-right text-indigo-400 font-medium hover:text-indigo-300 transition-colors duration-200"
+              >
+                Already have an account?
+              </Link>
+            </div>
+          </div>
 
         <div className="mt-6 text-center relative flex flex-col items-center">
           <div className="absolute top-1/2 w-1/3 right-0 h-px bg-gray-300 z-0"></div>
@@ -94,5 +147,7 @@ export default function Register() {
       {/* Right section: Video */}
       <video className={`absolute inset-0 object-cover w-full h-full`} src={video} autoPlay loop muted playsInline />
     </div>
+    </>
   );
+  
 }

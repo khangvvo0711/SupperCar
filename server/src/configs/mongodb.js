@@ -1,7 +1,7 @@
 // mongodb+srv://dbCarStore:dbCarStorePassword@carstore.g73be.mongodb.net/?retryWrites=true&w=majority&appName=CarStore
 import mongoose from "mongoose"
 
-const connectDB =  async () => {
+const connectMongoDB =  async () => {
     try{
 
     const conn = await mongoose.connect(
@@ -17,6 +17,6 @@ const connectDB =  async () => {
     }
 };
 
-module.exports = connectDB;
+module.exports = connectMongoDB;
 
 

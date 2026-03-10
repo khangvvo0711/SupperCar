@@ -1,6 +1,6 @@
-import img1 from '../../assets/image/ImgDetailHome/Img1.png';
-import beforeBg from '../../moduleCSS/before.module.css';
-import afterBg from '../../moduleCSS/after.module.css'
+import img1 from '../../../assets/image/ImgDetailHome/Img1.png';
+import beforeBg from '../../../moduleCSS/before.module.css';
+import afterBg from '../../../moduleCSS/after.module.css'
 
 
 export default function ContentDetail(){
