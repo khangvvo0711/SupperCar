@@ -7,7 +7,7 @@ const createJWT = (payload) => {
   
     try {
   
-        token = jwt.sign(payload, key, { expiresIn: '8h' });
+        token = jwt.sign(payload, key, { expiresIn: '7d' });
     } catch (err) {
         console.error('Lỗi tạo JWT:', err);
     }

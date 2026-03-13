@@ -88,11 +88,13 @@ const insertUser = async (req, res) => {
 const getUser = async (req, res) => {
     try {
         const { email, password } = req.body;
+        console.log(req.body);
         if (!password || !email) {
             return res.status(400).json({ message: 'Please fill in all required fields' });
         }
         
         const acc = await userModel.getUserWithEmail(email);
+        console.log(acc);
         if (!acc) {
             return res.status(400).json({ message: 'Account does not exist' });
         }
@@ -128,13 +130,24 @@ const getUser = async (req, res) => {
 
         
         console.log(token);
-        res.cookie("jwt", token, { path: "/", httpOnly: false, secure: false, sameSite: 'Lax' });
+        res.cookie("user", token, { path: "/", httpOnly: true, secure: false, sameSite: 'Lax' });
 
         return res.status(200).json({ message: 'Login successful', token, user: acc });
     } catch (error) {
         console.error(error);
         return res.status(500).json({ message: 'An error occurred on the server' });
     }
+};
+const getAuthUser = (req, res) => {
+  try {
+    return res.json({
+      user: req.user
+    });
+  } catch (error) {
+    return res.status(500).json({
+      message: "Server error"
+    });
+  }
 };
 
 // ----------------------------------------------------
@@ -148,74 +161,79 @@ const getInf = async (req, res) => {
 // ----------------------------------------------------
 // Cập nhật thông tin cá nhân
 const updateInf = async (req, res) => {
-    try {
-        let id = req.params.id;
-
-        const { fullname, email, phone, address } = req.body;
-        const acc = await userModel.getInf(id);
-
-        const idPattern = /^[^\s].*$/;
-        const fullnameRegex = /^[\p{L}\p{N}\s]+$/u;
-
-        if (!idPattern.test(fullname)) {
-            return res.status(400).json({ message: 'Tên không được chứa khoảng trắng ở đầu' });
-        }
-        if (!fullnameRegex.test(fullname)) {
-            return res.status(400).json({ message: 'Tên không được chứa ký tự đặc biệt.' });
-        }
-        if (!idPattern.test(address)) {
-            return res.status(400).json({ message: 'Địa chỉ không được chứa khoảng trắng ở đầu' });
-        }
-        // if (!fullnameRegex.test(address)) {
-        //     return res.status(400).json({ message: 'Địa chỉ không được chứa ký tự đặc biệt.' });
-        // }
-        const emailRegex = /^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/;
-        if (email && !emailRegex.test(email)) {
-            return res.status(400).json({ message: 'Email không đúng định dạng' });
-        }
-        if (!idPattern.test(phone)) {
-            return res.status(400).json({ message: 'Số điện thoại không được chứa khoảng trắng ở đầu' });
-        }
-        const phoneRegex = /^\d{10,11}$/;
-        if (phone && !phoneRegex.test(phone)) {
-            return res.status(400).json({ message: 'Số điện thoại phải là số có độ dài từ 10 đến 11 ký tự' });
-        }
-        if (email === acc.email && phone !== acc.sdt) {
-            const checkPhone = await userModel.getUserWithPhone(phone);
-            if (checkPhone) {
-                return res.status(400).json({ message: 'Số điện thoại đã tồn tại' });
-            }
-            await userModel.updateInf(fullname, id, email, phone, address);
-            return res.status(200).json({ message: 'Cập nhật thành công' });
-
-        }
-        if (email !== acc.email && phone === acc.sdt) {
-            const checkEmail = await userModel.getUserWithEmail(email);
-            if (checkEmail) {
-                return res.status(400).json({ message: 'Email đã tồn tại' });
-            }
-            await userModel.updateInf(fullname, id, email, phone, address);
-            return res.status(200).json({ message: 'Cập nhật thành công' });
-        }
-        if (email !== acc.email && phone !== acc.sdt) {
-            const checkEmail = await userModel.getUserWithPhone(email);
-            const checkPhone = await userModel.getUserWithPhone(phone);
-
-            if (checkEmail || checkPhone) {
-                return res.status(400).json({ message: 'Email hoặc số điện thoại đã tồn tại' });
-            }
-
-            await userModel.updateInf(fullname, id, email, phone, address);
-            return res.status(200).json({ message: 'Cập nhật thành công' });
-        }
-        if (email === acc.email && phone === acc.sdt) {
-            await userModel.updateInf(fullname, id, email, phone, address);
-            return res.status(200).json({ message: 'Cập nhật thành công' });
-        }
-    } catch (error) {
-        res.status(500).json({ message: 'Lỗi xảy ra bên server' });
+  try {
+    const { email, fullname, phone, address } = req.body;
+    console.log(req.body);
+    const acc = await userModel.getUserWithEmail(email);
+    if (!acc) {
+      return res.status(404).json({ message: "User not found" });
     }
+
+    const idPattern = /^[^\s].*$/;
+    const fullnameRegex = /^[\p{L}\p{N}\s]+$/u;
+    const phoneRegex = /^\d{10,11}$/;
+
+    if (!idPattern.test(fullname)) {
+      return res.status(400).json({ message: "The name cannot contain leading spaces" });
+    }
+
+    if (!fullnameRegex.test(fullname)) {
+      return res.status(400).json({ message: "The name cannot contain special characters" });
+    }
+
+    if (!idPattern.test(address)) {
+      return res.status(400).json({ message: "The address cannot contain leading spaces" });
+    }
+
+    if (!idPattern.test(phone)) {
+      return res.status(400).json({ message: "The phone number cannot contain leading spaces" });
+    }
+
+    if (phone && !phoneRegex.test(phone)) {
+      return res.status(400).json({ message: "Phone must be 10-11 digits" });
+    }
+
+    // kiểm tra phone trùng
+    if (phone !== acc.phone) {
+      const checkPhone = await userModel.getUserWithPhone(phone);
+      if (checkPhone) {
+        return res.status(400).json({ message: "Phone number already exists" });
+      }
+    }
+
+    // update DB
+    await userModel.updateInf(fullname, email, phone, address);
+    // tạo token mới
+    const payload = {
+      id: acc.userId,
+      fullname,
+      email: acc.email,
+      phone,
+      address
+    };
+
+    const token = JWTAction.createJWT(payload);
+
+    res.cookie("user", token, {
+      path: "/", httpOnly: true, secure: false, sameSite: 'Lax'
+    });
+
+    return res.status(200).json({
+      message: "Profile updated successfully",
+      user: payload,
+      token
+    });
+
+  } catch (error) {
+    res.status(500).json({ message: "Server error" });
+  }
 };
+
+const logout = (req, res) => {
+    res.clearCookie("user");
+    return res.status(200).json({ message: "Logout successful" });
+};
+
 const changePassword = async (req, res) => {
     try {
         let id = req.params.id;
@@ -467,4 +485,4 @@ const forgotPasswordAdmin = async (req, res) => {
     }
 };
 
-export default { getInf, insertUser, forgotPassword, forgotPasswordAdmin, getUser, updateInf, changePassword, loginAdmin, getAllUsers, updateInfoAdmin, changePasswordAdmin, getAdminInfo, uploadAvatar };
+export default { getInf, getAuthUser, logout, insertUser, forgotPassword, forgotPasswordAdmin, getUser, updateInf, changePassword, loginAdmin, getAllUsers, updateInfoAdmin, changePasswordAdmin, getAdminInfo, uploadAvatar };

@@ -8,7 +8,7 @@ const getUserWithEmail = async (email) => {
 
 const getUserWithPhone = async (phone) => {
     const [rows, fields] = await connectMySQL.execute(
-        `SELECT * FROM user WHERE sdt = ?`, [phone]
+        `SELECT * FROM user WHERE phone = ?`, [phone]
     );
     return rows[0];
 }
@@ -30,10 +30,10 @@ const getUser = async (email, password) => {
     );
     return rows[0];
 }
-const updateInf = async (fullname, id, email, phone, address) => {
+const updateInf = async (fullname, email, phone, address) => {
     const [rows, fields] = await connectMySQL.execute(
-        'UPDATE `user` SET tenkh = ?, email = ?, sdt = ?, diachi = ? WHERE makh = ?',
-        [fullname, email, phone, address, id]
+        'UPDATE `user` SET fullname = ?, phone = ?, address = ? WHERE email = ?',
+        [fullname, phone, address, email]
     );
     return rows;
 };
@@ -192,5 +192,5 @@ const updateAdminPasswordByEmail = async (password, email) => {
     return rows;
 };
 
-export default { updatePasswordByEmail, updateAdminPasswordByEmail, getAdminById, updateAdminInfo, updateAdminPassword, insertUser, createDefaultDiscounts, getInf, updateInf, getUserWithEmail, getUserWithPhone, changePassword, getAdminByEmail, getAdminByPhone, getAllUsers, updateAvatar, getUserById};
+export default { getUser, updatePasswordByEmail, updateAdminPasswordByEmail, getAdminById, updateAdminInfo, updateAdminPassword, insertUser, createDefaultDiscounts, getInf, updateInf, getUserWithEmail, getUserWithPhone, changePassword, getAdminByEmail, getAdminByPhone, getAllUsers, updateAvatar, getUserById};
 

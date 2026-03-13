@@ -1,12 +1,10 @@
 import { getToPathname } from '@remix-run/router'
-import { useState, useEffect } from 'react'
+import { useState, useEffect, useContext } from 'react'
 import { Outlet } from 'react-router'
 import Header from './components/Header.jsx'
 import { useLocation } from 'react-router-dom'
 import { ContextProvider } from './components/Context.jsx';
-
 function App() {
-
    const location = useLocation()
    const isAuthenPath = /^\/super-car-k\/authen\/.*/.test(location.pathname);
   return (  

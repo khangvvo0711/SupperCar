@@ -6,4 +6,28 @@
 @tailwind components;
 @tailwind utilities;
 
+/* Ẩn scrollbar nhưng vẫn scroll được */
+.scrollbar-hide::-webkit-scrollbar {
+  display: none;
+}
+
+.scrollbar-hide {
+  -ms-overflow-style: none;  /* IE + Edge */
+  scrollbar-width: none;     /* Firefox */
+}
+
+/* Chrome, Edge, Safari */
+::-webkit-scrollbar {
+  display: none;
+}
+
+/* Firefox */
+html {
+  scrollbar-width: none;
+}
+
+/* IE, Edge cũ */
+body {
+  -ms-overflow-style: none;
+}
 
