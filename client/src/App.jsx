@@ -4,6 +4,7 @@ import { Outlet } from 'react-router'
 import Header from './components/Header.jsx'
 import { useLocation } from 'react-router-dom'
 import { ContextProvider } from './components/Context.jsx';
+import Footer from './components/Footer.jsx'
 function App() {
    const location = useLocation()
    const isAuthenPath = /^\/super-car-k\/authen\/.*/.test(location.pathname);
@@ -15,7 +16,9 @@ function App() {
         <Outlet />
         {/* <Home /> */}
       </div>
+       <Footer />
     </ContextProvider>    
+   
   )
 }
 

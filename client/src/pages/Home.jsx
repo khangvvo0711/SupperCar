@@ -4,6 +4,8 @@ import ContentDetail from "../components/home/contentDetail/ContentDetail.jsx";
 import SliderHome from "../components/home/sliderHome/SliderHome.jsx";
 import SpecialSeri from "../components/home/specialSeri/SpecialSeri.jsx";
 import { Context } from "../components/Context.jsx";
+import NewsHome from "../components/home/newsHome/NewsHome.jsx";
+import PreFooterHome from "../components/home/prefooterHome/preFooterHome.jsx";
 
 export default function Home() {
   const { showProfile, updateProfile } = useContext(Context);
@@ -15,6 +17,8 @@ export default function Home() {
         <SliderHome />
         <SpecialSeri />
         <ContentDetail />
+        <NewsHome />
+        <PreFooterHome />
       </div>
     </div>
   )

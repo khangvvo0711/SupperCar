@@ -16,7 +16,6 @@ export default function Profile() {
   const [update, setUpdate] = useState(false);
   const [statusLogout, setStatusLogout] = useState(false);
   const navigate = useNavigate();
-  console.log(isData)
   const collectData = async (e) => {
     e.preventDefault();
     if (showProfile === false && (!fullname || !phone || !address)) {

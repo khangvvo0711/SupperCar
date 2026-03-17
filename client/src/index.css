@@ -31,3 +31,14 @@ body {
   -ms-overflow-style: none;
 }
 
+.footer-title{
+  @apply text-white text-lg mb-5 uppercase tracking-wider;
+}
+
+.footer-link{
+  @apply hover:text-red-500 transition;
+}
+
+.footer-icon{
+  @apply w-10 h-10 flex items-center justify-center bg-[#171717] rounded-full hover:bg-red-600 transition cursor-pointer;
+}

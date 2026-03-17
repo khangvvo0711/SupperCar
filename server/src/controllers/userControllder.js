@@ -88,13 +88,11 @@ const insertUser = async (req, res) => {
 const getUser = async (req, res) => {
     try {
         const { email, password } = req.body;
-        console.log(req.body);
         if (!password || !email) {
             return res.status(400).json({ message: 'Please fill in all required fields' });
         }
         
         const acc = await userModel.getUserWithEmail(email);
-        console.log(acc);
         if (!acc) {
             return res.status(400).json({ message: 'Account does not exist' });
         }
@@ -103,7 +101,6 @@ const getUser = async (req, res) => {
         if (!isPasswordMatch) {
             return res.status(401).json({ message: 'Incorrect password' });
         }
-        console.log(acc);
         const payload = {};
 
      
@@ -124,17 +121,14 @@ const getUser = async (req, res) => {
 
         }
 
-        console.log(payload)
 
         const token = JWTAction.createJWT(payload);
 
         
-        console.log(token);
         res.cookie("user", token, { path: "/", httpOnly: true, secure: false, sameSite: 'Lax' });
 
         return res.status(200).json({ message: 'Login successful', token, user: acc });
     } catch (error) {
-        console.error(error);
         return res.status(500).json({ message: 'An error occurred on the server' });
     }
 };
@@ -163,7 +157,6 @@ const getInf = async (req, res) => {
 const updateInf = async (req, res) => {
   try {
     const { email, fullname, phone, address } = req.body;
-    console.log(req.body);
     const acc = await userModel.getUserWithEmail(email);
     if (!acc) {
       return res.status(404).json({ message: "User not found" });
@@ -444,7 +437,6 @@ const forgotPassword = async (req, res) => {
             message: "Mật khẩu mới đã được gửi về Email của bạn",
         });
     } catch (error) {
-        console.error(error);
         return res.status(500).json({ message: "Lỗi server" });
     }
 };
@@ -452,7 +444,6 @@ const forgotPassword = async (req, res) => {
 const forgotPasswordAdmin = async (req, res) => {
     try {
         const { email } = req.body;
-        console.log(email);
         if (!email) {
             return res.status(400).json({ message: "Vui lòng nhập email" });
         }
